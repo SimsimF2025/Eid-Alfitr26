@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تهنئة عيد الفطر - مدرسة الشاغور الثانوية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root { --shagour-green: #15803d; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Tajawal', sans-serif; background: linear-gradient(-45deg, #f0fdf4, #dcfce7, #f0f9ff, #ecfdf5); background-size: 400% 400%; animation: gradientBG 15s ease infinite; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow-x: hidden; padding: 1rem; }
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .floating-icon { position: fixed; z-index: 0; opacity: 0.5; animation: floatSlow 6s ease-in-out infinite; font-size: 2rem; }
+        .icon-1 { top: 10%; left: 10%; } .icon-2 { top: 20%; right: 15%; font-size: 2.5rem; animation-delay: 1s; } .icon-3 { bottom: 15%; left: 20%; animation-delay: 2s; }
+        @keyframes floatSlow { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-20px) rotate(10deg); } }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(15px); border: 2px solid rgba(21, 128, 61, 0.1); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15); border-radius: 3rem; padding: 2.5rem; text-align: center; max-width: 28rem; width: 100%; z-index: 1; }
+        .school-logo { width: 130px; height: 130px; object-fit: contain; margin-bottom: 1.5rem; display: block; margin-left: auto; margin-right: auto; }
+        .title { font-size: 1.875rem; font-weight: 900; color: #166534; margin-bottom: 0.5rem; }
+        .subtitle { color: #16a34a; font-weight: 700; margin-bottom: 2rem; }
+        .name-input { width: 100%; padding: 1rem 1.5rem; border-radius: 1rem; border: 2px solid #dcfce7; margin-bottom: 1.5rem; text-align: center; font-size: 1.25rem; font-weight: 700; font-family: 'Tajawal', sans-serif; outline: none; }
+        .name-input:focus { border-color: #22c55e; }
+        .enter-btn { width: 100%; background: #15803d; color: white; padding: 1rem; border-radius: 1rem; font-weight: 900; font-size: 1.25rem; border: none; cursor: pointer; font-family: 'Tajawal', sans-serif; }
+        .enter-btn:hover { background: #166534; }
+        .card-view { display: none; flex-direction: column; align-items: center; width: 100%; }
+        .card-view.active { display: flex; }
+        .hidden { display: none !important; }
+        .scratch-container { position: relative; width: 320px; height: 480px; border-radius: 1.5rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); overflow: hidden; }
+        .capture-area { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; background: white; border: 6px double var(--shagour-green); border-radius: 1.5rem; display: flex; flex-direction: column; align-items: center; padding: 20px; box-sizing: border-box; }
+        #scratch-canvas { position: absolute; top: 0; left: 0; z-index: 20; cursor: crosshair; border-radius: 1.5rem; touch-action: none; }
+        .card-logo { width: 80px; height: 80px; object-fit: contain; margin-bottom: 1rem; }
+        .card-header { color: #166534; font-weight: 900; font-size: 1.25rem; margin-bottom: 1rem; }
+        .card-content { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        .display-name { font-size: 1.875rem; font-weight: 900; color: #1f2937; margin-bottom: 0.75rem; }
+        .greeting-main { color: #166534; font-weight: 900; font-size: 1.1rem; margin-bottom: 0.5rem; }
+        .greeting-text { color: #15803d; font-weight: 700; line-height: 1.8; font-size: 0.95rem; }
+        .card-footer { margin-top: auto; padding-top: 1rem; width: 100%; border-top: 1px solid #e5e7eb; text-align: center; }
+        .gold-text { background: linear-gradient(to bottom, #b8860b 0%, #f1c40f 50%, #b8860b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; font-size: 1.25rem; }
+        .scratch-tip { margin-top: 1.5rem; color: #166534; font-weight: 700; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .action-buttons { margin-top: 1.5rem; display: none; flex-direction: column; gap: 0.75rem; width: 100%; max-width: 320px; }
+        .action-buttons.active { display: flex; }
+        .copy-btn { width: 100%; background: #2563eb; color: white; padding: 0.75rem; border-radius: 0.75rem; font-weight: 700; border: none; cursor: pointer; font-family: 'Tajawal', sans-serif; }
+        .whatsapp-btn { width: 100%; background: #25D366; color: white; padding: 0.75rem; border-radius: 0.75rem; font-weight: 700; border: none; cursor: pointer; font-family: 'Tajawal', sans-serif; }
+        .pdf-btn { width: 100%; background: #dc2626; color: white; padding: 0.75rem; border-radius: 0.75rem; font-weight: 700; border: none; cursor: pointer; font-family: 'Tajawal', sans-serif; }
+        .back-btn { background: transparent; color: #6b7280; text-decoration: underline; border: none; cursor: pointer; font-family: 'Tajawal', sans-serif; padding: 0.5rem; }
+        .flower { position: fixed; top: -25px; z-index: 100; pointer-events: none; animation: fall linear forwards; font-size: 1.5rem; }
+        @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="floating-icon icon-1">🌙</div>
+    <div class="floating-icon icon-2">✨</div>
+    <div class="floating-icon icon-3">🕌</div>
+    <div id="setup-view" class="glass-card">
+        <img src="https://customer-assets.emergentagent.com/job_f5efc157-5dff-4182-a570-344f4e0498b5/artifacts/qqavg1b9_Shagour%20Logo.png" alt="Logo" class="school-logo">
+        <h1 class="title">تهنئة عيد الفطر</h1>
+        <p class="subtitle">مدرسة الشاغور الثانوية</p>
+        <input type="text" id="userName" placeholder="أدخل اسمك هنا..." class="name-input">
+        <button onclick="generateCard()" class="enter-btn">دخول 🎁</button>
+    </div>
+    <div id="card-view" class="card-view">
+        <div class="scratch-container">
+            <div id="capture-area" class="capture-area">
+                <img src="https://customer-assets.emergentagent.com/job_f5efc157-5dff-4182-a570-344f4e0498b5/artifacts/qqavg1b9_Shagour%20Logo.png" alt="Logo" class="card-logo">
+                <div class="card-header">عيدكم مبارك</div>
+                <div class="card-content">
+                    <h2 id="display-name" class="display-name"></h2>
+                    <p id="greeting-main" class="greeting-main"></p>
+                    <p id="greeting-text" class="greeting-text"></p>
+                </div>
+                <div class="card-footer"><p class="gold-text">مدرسة الشاغور الثانوية</p></div>
+            </div>
+            <canvas id="scratch-canvas" width="320" height="480"></canvas>
+        </div>
+        <div id="scratch-tip" class="scratch-tip">✨ امسح الطبقة الذهبية للكشف عن التهنئة!</div>
+        <div id="action-buttons" class="action-buttons">
+            <button onclick="copyLink()" class="copy-btn">نسخ الرابط للمشاركة 📋</button>
+            <button onclick="shareWhatsApp()" class="whatsapp-btn">ارسل عبر واتساب 📱</button>
+            <button onclick="downloadPDF()" class="pdf-btn">تحميل كملف PDF 📄</button>
+            <button onclick="goBack()" class="back-btn">رجوع</button>
+        </div>
+    </div>
+    <script>
+        const { jsPDF } = window.jspdf;
+        const EID_GREETINGS = [
+            { main: "بمناسبة عيد الفطر السعيد", message: "نتمنى لكم دوام الصحة والنجاح\nوكل عام وأنتم بخير" },
+            { main: "تقبّل الله طاعتكم", message: "وأعاده عليكم بالخير واليمن والبركات\nعيد مبارك سعيد" },
+            { main: "كل عام وأنتم إلى الله أقرب", message: "وعلى طاعته أدوم\nوإلى الجنة أسبق" },
+            { main: "أسأل الله أن يتقبّل صيامكم", message: "ويرفع قدركم ويُعلي شأنكم\nوكل عام وأنتم بألف خير" },
+            { main: "عيد مبارك عليكم", message: "أعاده الله عليكم أعواماً عديدة\nوأزمنة مديدة" },
+            { main: "هلّ العيد وهلّت البشائر", message: "كل عام وقلوبكم بالفرح عامرة\nوأيامكم بالسعادة زاهرة" },
+            { main: "مع إشراقة فجر العيد", message: "نسأل الله أن يملأ أيامكم سعادة\nوقلوبكم محبة وحياتكم بركة" },
+            { main: "في هذا العيد السعيد", message: "نتمنى لكم السعادة والهناء\nوالتوفيق والنجاح في كل خطوة" },
+            { main: "تهانينا القلبية بعيد الفطر", message: "جعله الله عيد خير وبركة\nوفرحة تدوم طوال العام" },
+            { main: "بقدوم العيد السعيد", message: "نسأل الله أن يحقق أمانيكم\nويفرّج همومكم ويسعد قلوبكم" },
+            { main: "عيدكم مبارك وسعيد", message: "أعاده الله عليكم وعلى الأمة\nبالخير والأمن والسلام" },
+            { main: "مع نسمات العيد العطرة", message: "نهديكم أجمل التهاني\nوأصدق الأماني بعام مليء بالسعادة" }
+        ];
+        const AUDIO_URL = "https://customer-assets.emergentagent.com/job_eid-greeting-builder/artifacts/tkp1rnjm_Thank-You-Teachers.mp3";
+        let audio = new Audio(AUDIO_URL), audioPlayed = false, userName = '';
+        function generateCard() {
+            userName = document.getElementById('userName').value.trim();
+            if (!userName) { alert('يرجى كتابة الاسم'); return; }
+            const g = EID_GREETINGS[Math.floor(Math.random() * EID_GREETINGS.length)];
+            document.getElementById('display-name').innerText = userName;
+            document.getElementById('greeting-main').innerText = g.main;
+            document.getElementById('greeting-text').innerHTML = g.message.replace(/\n/g, '<br>');
+            document.getElementById('setup-view').classList.add('hidden');
+            document.getElementById('card-view').classList.add('active');
+            initScratch(); startRain();
+        }
+        function initScratch() {
+            const canvas = document.getElementById('scratch-canvas'), ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#d4af37'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#855c00'; ctx.font = 'bold 20px Tajawal'; ctx.textAlign = 'center';
+            ctx.fillText('امسح هنا 🎁', canvas.width / 2, canvas.height / 2);
+            let isDrawing = false;
+            const scrub = (e) => {
+                if (!isDrawing) return;
+                if (!audioPlayed) { audio.play().catch(()=>{}); audioPlayed = true; }
+                const rect = canvas.getBoundingClientRect();
+                const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+                const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath(); ctx.arc(x, y, 30, 0, Math.PI * 2); ctx.fill(); checkDone();
+            };
+            canvas.onmousedown = () => isDrawing = true;
+            window.onmouseup = () => isDrawing = false;
+            canvas.onmousemove = scrub;
+            canvas.ontouchstart = (e) => { isDrawing = true; scrub(e); };
+            canvas.ontouchmove = scrub;
+            canvas.ontouchend = () => isDrawing = false;
+        }
+        function checkDone() {
+            const canvas = document.getElementById('scratch-canvas');
+            const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+            let clear = 0; for (let i = 3; i < pixels.length; i += 4) if (pixels[i] === 0) clear++;
+            if (clear > (pixels.length / 4) * 0.5) {
+                canvas.style.display = 'none';
+                document.getElementById('scratch-tip').classList.add('hidden');
+                document.getElementById('action-buttons').classList.add('active');
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            }
+        }
+        function copyLink() {
+            const text = '🌙 عيد مبارك من مدرسة الشاغور الثانوية! 🌙\nامسح البطاقة:\n' + window.location.href;
+            navigator.clipboard.writeText(text).then(() => alert('تم نسخ الرابط!')).catch(() => prompt('انسخ:', text));
+        }
+        function shareWhatsApp() {
+            const text = '🌙 عيد مبارك! 🌙\n\nأرسل لك ' + userName + ' تهنئة خاصة من مدرسة الشاغور الثانوية.\n\nامسح البطاقة:\n' + window.location.href;
+            window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+        }
+        async function downloadPDF() {
+            const canvasImg = await html2canvas(document.getElementById('capture-area'), { scale: 2, useCORS: true });
+            const pdf = new jsPDF('p', 'mm', [84, 127]);
+            pdf.addImage(canvasImg.toDataURL('image/png'), 'PNG', 0, 0, 84, 127);
+            pdf.save('تهنئة_عيد_' + userName + '.pdf');
+        }
+        function goBack() {
+            document.getElementById('setup-view').classList.remove('hidden');
+            document.getElementById('card-view').classList.remove('active');
+            document.getElementById('scratch-canvas').style.display = 'block';
+            document.getElementById('scratch-tip').classList.remove('hidden');
+            document.getElementById('action-buttons').classList.remove('active');
+            document.getElementById('userName').value = '';
+            audioPlayed = false; audio.pause(); audio.currentTime = 0;
+        }
+        function startRain() {
+            setInterval(() => {
+                const f = document.createElement('div'); f.className = 'flower';
+                f.innerText = ['🌸', '🌙', '✨'][Math.floor(Math.random() * 3)];
+                f.style.left = Math.random() * 100 + 'vw';
+                f.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                document.body.appendChild(f); setTimeout(() => f.remove(), 5000);
+            }, 300);
+        }
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"7f7b0fd8732c4326aae4b9d58d5c514a","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
